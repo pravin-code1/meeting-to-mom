@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meeting MOM Extractor | Teams Edition</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Teams Navigation Bar -->
+    <header class="teams-navbar">
+      <div class="nav-left">
+        <div class="teams-logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.5 7.5a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5zM16.5 8.25h6a1.5 1.5 0 0 1 1.5 1.5v4.5a3 3 0 0 1-3 3h-4.5v-9zm-9-1.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-4.5 3h9A2.25 2.25 0 0 1 14.25 12v6.75a2.25 2.25 0 0 1-2.25 2.25H3a2.25 2.25 0 0 1-2.25-2.25V12A2.25 2.25 0 0 1 3 9.75z"/>
+          </svg>
+        </div>
+        <div class="nav-title-group">
+          <h1 class="nav-title">Meeting to MOM Extractor</h1>
+          <span class="nav-badge">Teams Tab Prototype</span>
+        </div>
+      </div>
+      <div class="nav-right">
+        <div class="model-badge">
+          <span class="dot"></span>
+          Groq Whisper v3 + AI LLM
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Input Card Section -->
+      <section id="upload-section" class="card upload-card">
+        <div class="section-intro">
+          <h2>Create Minutes of Meeting (MOM)</h2>
+          <p>Extract structured, professional English MOM from recorded audio, live speech, or rough meeting notes.</p>
+        </div>
+
+        <!-- Mode Selector Tabs -->
+        <div class="input-mode-tabs">
+          <button type="button" class="mode-tab active" data-tab="upload">
+            <span class="tab-icon">📁</span> Upload Audio File
+          </button>
+          <button type="button" class="mode-tab" data-tab="record">
+            <span class="tab-icon">🎙️</span> Live Mic Recording
+          </button>
+          <button type="button" class="mode-tab" data-tab="notes">
+            <span class="tab-icon">📝</span> Paste Notes / Captions (No Audio)
+          </button>
+        </div>
+
+        <!-- Tab 1: File Upload -->
+        <div id="tab-upload" class="tab-pane active">
+          <div id="drop-zone" class="drop-zone">
+            <input type="file" id="audio-input" accept="audio/*,video/*,.mp3,.wav,.m4a,.webm,.ogg,.mp4" hidden>
+            <div class="drop-zone-content">
+              <div class="upload-icon-circle">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <p class="drop-title">Drag & drop meeting recording here</p>
+              <p class="drop-subtitle">or <button type="button" class="browse-btn" id="browse-btn">browse your computer</button></p>
+              <p class="drop-hint">Supports MP3, WAV, M4A, WEBM, OGG, MP4 (Automatic compression for long meetings)</p>
+            </div>
+          </div>
+
+          <!-- Selected File Preview -->
+          <div id="selected-file-banner" class="selected-file-banner hidden">
+            <div class="file-info-group">
+              <div class="file-icon">🎵</div>
+              <div class="file-details">
+                <span id="file-name" class="file-name">recording.mp3</span>
+                <span id="file-size" class="file-size">12.4 MB</span>
+              </div>
+            </div>
+            <div class="file-actions">
+              <button id="cancel-file-btn" class="btn-secondary btn-sm" title="Remove file">Remove</button>
+              <button id="process-btn" class="btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                Generate MOM
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Live Mic Recording -->
+        <div id="tab-record" class="tab-pane hidden">
+          <div class="mic-record-panel">
+            <div id="mic-status-ring" class="mic-status-ring">
+              <button id="mic-record-btn" class="mic-record-btn" title="Start Live Recording">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                  <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                </svg>
+              </button>
+            </div>
+            <h3 id="mic-title">Click Microphone to Start Recording</h3>
+            <p id="mic-subtitle">Record your live meeting or discussion directly in the browser — no audio files needed.</p>
+            <div id="record-timer" class="record-timer hidden">00:00</div>
+            <div id="record-controls" class="record-controls hidden">
+              <button id="stop-record-btn" class="btn-danger">
+                ⏹ Stop & Generate MOM
+              </button>
+              <button id="discard-record-btn" class="btn-secondary btn-sm">Discard</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Paste Notes / Live Captions -->
+        <div id="tab-notes" class="tab-pane hidden">
+          <div class="notes-panel">
+            <label for="notes-textarea" class="notes-label">
+              <strong>Paste Rough Meeting Notes, Teams Live Captions, or Key Talking Points:</strong>
+              <span class="notes-hint">AI will clean up grammar, organize decisions, and assign action items.</span>
+            </label>
+            <textarea id="notes-textarea" class="notes-textarea" rows="8" placeholder="Example:
+- Discussed Q3 release deployment timeline.
+- Karthik agreed to complete the backend API integration by Friday.
+- Priya will lead client demo on Monday 10am.
+- Budget approved for cloud migration: $20,000.
+- Tamil discussion: 'Innaiku deploy pannalam, client kitta status update pannu...'"></textarea>
+            <div class="notes-footer">
+              <span id="notes-char-count" class="char-count">0 characters</span>
+              <button id="process-notes-btn" class="btn-primary">
+                ✨ Generate MOM from Notes
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error Banner -->
+        <div id="error-banner" class="error-banner hidden">
+          <span class="error-icon">⚠️</span>
+          <span id="error-message" class="error-text">Something went wrong.</span>
+          <button id="close-error" class="close-error-btn">&times;</button>
+        </div>
+      </section>
+
+      <!-- Processing / Stepper State Section -->
+      <section id="processing-section" class="card processing-card hidden">
+        <div class="processing-header">
+          <div class="spinner"></div>
+          <h3>Generating Minutes of Meeting...</h3>
+          <p id="processing-subtext">Uploading and preparing audio stream</p>
+        </div>
+
+        <div class="stepper">
+          <div class="step" id="step-1">
+            <div class="step-circle">1</div>
+            <div class="step-label">
+              <strong>Receive Input</strong>
+              <span>Audio or Notes</span>
+            </div>
+          </div>
+          <div class="step-divider"></div>
+          <div class="step" id="step-2">
+            <div class="step-circle">2</div>
+            <div class="step-label">
+              <strong>Speech-to-Text</strong>
+              <span>Whisper v3</span>
+            </div>
+          </div>
+          <div class="step-divider"></div>
+          <div class="step" id="step-3">
+            <div class="step-circle">3</div>
+            <div class="step-label">
+              <strong>AI Structuring</strong>
+              <span>Extracting MOM & tasks</span>
+            </div>
+          </div>
+          <div class="step-divider"></div>
+          <div class="step" id="step-4">
+            <div class="step-circle">4</div>
+            <div class="step-label">
+              <strong>Ready</strong>
+              <span>Complete</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results / MOM Dashboard Section -->
+      <section id="results-section" class="results-section hidden">
+        
+        <!-- Action Toolbar -->
+        <div class="action-toolbar card">
+          <div class="toolbar-left">
+            <span class="status-pill-success">✓ MOM Generated</span>
+            <span id="meeting-meta-pill" class="meta-pill">Meeting Notes</span>
+          </div>
+          <div class="toolbar-right">
+            <button id="copy-mom-btn" class="btn-teams">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              Copy MOM for Teams/Email
+            </button>
+            <button id="download-md-btn" class="btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Download (.md)
+            </button>
+            <button id="new-meeting-btn" class="btn-subtle">
+              + New Input
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Edit Hint Banner -->
+        <div class="edit-hint-banner">
+          <span class="edit-hint-icon">✏️</span>
+          <span><strong>Interactive Edit Mode Active:</strong> You can click on any title, summary text, discussion point, or table cell to directly fix spellings, names, and deadlines. Your changes will be preserved when copying or downloading.</span>
+        </div>
+
+        <!-- MOM Document Container -->
+        <div class="mom-document card">
+          
+          <!-- Document Header -->
+          <div class="mom-doc-header">
+            <h2 id="mom-title" class="editable-field" contenteditable="true" title="Click to edit title">Project Sync & Status Discussion</h2>
+            <div class="mom-meta-bar">
+              <span id="mom-date">📅 Generated Today</span>
+              <span class="divider-dot">•</span>
+              <span id="mom-audio-name">🎵 recording.mp3</span>
+            </div>
+          </div>
+
+          <hr class="doc-divider">
+
+          <!-- Section 1: Executive Summary -->
+          <div class="mom-block">
+            <div class="block-header-row">
+              <h3 class="block-title">
+                <span class="title-icon">📌</span> Executive Summary
+              </h3>
+              <span class="edit-tag">Click text to edit</span>
+            </div>
+            <div id="mom-overview" class="overview-box editable-field" contenteditable="true" title="Click to edit executive summary">
+              Executive summary will appear here.
+            </div>
+          </div>
+
+          <!-- Section 2: Key Discussion Points -->
+          <div class="mom-block" id="block-key-points">
+            <div class="block-header-row">
+              <h3 class="block-title">
+                <span class="title-icon">💡</span> Key Discussion Highlights
+              </h3>
+              <button id="add-point-btn" class="btn-add-inline">+ Add Point</button>
+            </div>
+            <ul id="mom-key-points" class="styled-list">
+              <!-- Dynamically populated editable li items -->
+            </ul>
+          </div>
+
+          <!-- Section 3: Key Decisions Made -->
+          <div class="mom-block" id="block-decisions">
+            <div class="block-header-row">
+              <h3 class="block-title">
+                <span class="title-icon">🎯</span> Decisions Made
+              </h3>
+              <button id="add-decision-btn" class="btn-add-inline">+ Add Decision</button>
+            </div>
+            <ol id="mom-decisions" class="decision-list">
+              <!-- Dynamically populated editable li items -->
+            </ol>
+          </div>
+
+          <!-- Section 4: Action Items Table -->
+          <div class="mom-block">
+            <div class="block-header-row">
+              <h3 class="block-title">
+                <span class="title-icon">✅</span> Action Items & Deliverables
+              </h3>
+              <button id="add-action-item-btn" class="btn-add-inline">+ Add Action Item</button>
+            </div>
+            <div class="table-responsive">
+              <table class="teams-table" id="action-table">
+                <thead>
+                  <tr>
+                    <th style="width: 42%;">Action Item / Task</th>
+                    <th style="width: 24%;">Assigned Owner</th>
+                    <th style="width: 16%;">Deadline</th>
+                    <th style="width: 12%;">Priority</th>
+                    <th style="width: 6%; text-align: center;">Del</th>
+                  </tr>
+                </thead>
+                <tbody id="action-items-tbody">
+                  <!-- Rows generated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Section 5: Full Transcript Accordion -->
+          <div class="mom-block transcript-block">
+            <details class="transcript-details">
+              <summary class="transcript-summary">
+                <span>📝 Full Transcript / Notes (Click to expand)</span>
+                <span class="summary-hint">Editable for correcting spellings</span>
+              </summary>
+              <div class="transcript-content">
+                <div class="transcript-actions">
+                  <button id="copy-transcript-btn" class="btn-link">📋 Copy Raw Transcript</button>
+                </div>
+                <pre id="mom-transcript" class="transcript-text editable-field" contenteditable="true" title="Click to edit transcript"></pre>
+              </div>
+            </details>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">Copied to clipboard!</div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

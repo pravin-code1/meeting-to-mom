@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teams In-Meeting MOM</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <script src="https://res.cdn.office.net/teams-js/2.22.0/js/MicrosoftTeams.min.js"></script>
+</head>
+<body class="teams-body">
+  <div class="sidepanel-container">
+    
+    <!-- Top Header -->
+    <div class="sidepanel-header">
+      <div class="header-title">
+        <span class="teams-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.5 7.5a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5zM16.5 8.25h6a1.5 1.5 0 0 1 1.5 1.5v4.5a3 3 0 0 1-3 3h-4.5v-9zm-9-1.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-4.5 3h9A2.25 2.25 0 0 1 14.25 12v6.75a2.25 2.25 0 0 1-2.25 2.25H3a2.25 2.25 0 0 1-2.25-2.25V12A2.25 2.25 0 0 1 3 9.75z"/>
+          </svg>
+        </span>
+        <h3>Meeting MOM</h3>
+      </div>
+      <div class="meeting-status-badge" id="meeting-badge">
+        <span class="live-dot"></span> In Meeting
+      </div>
+    </div>
+
+    <!-- Active In-Meeting Capture Panel -->
+    <div id="capture-section" class="panel-section">
+      
+      <!-- Sub-tabs: Live Audio vs Scratchpad -->
+      <div class="panel-tabs">
+        <button type="button" class="ptab active" data-tab="live-audio">🎙️ Live Audio</button>
+        <button type="button" class="ptab" data-tab="live-notes">📝 Notes / Captions</button>
+      </div>
+
+      <!-- Tab: Live Audio Capture -->
+      <div id="tab-live-audio" class="tab-content active">
+        <div class="mic-card">
+          <div id="mic-ring" class="mic-ring">
+            <button type="button" id="start-record-btn" class="record-btn" title="Start Recording Meeting">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+            </button>
+          </div>
+          <h4 id="record-state-text">Start Meeting Recording</h4>
+          <p id="record-state-desc">Captures live conversation in Tamil, Tanglish, or English.</p>
+          
+          <div id="record-timer-box" class="record-timer-box hidden">
+            <span class="rec-dot"></span>
+            <span id="record-timer" class="timer-digits">00:00</span>
+          </div>
+
+          <!-- Live Audio Level VU Meter -->
+          <div id="audio-level-container" class="audio-level-container hidden">
+            <div class="audio-level-bar-wrap">
+              <div id="audio-level-bar" class="audio-level-bar"></div>
+            </div>
+            <span id="audio-level-status" class="audio-level-status">Listening...</span>
+          </div>
+
+          <div id="record-action-group" class="record-action-group hidden">
+            <button type="button" id="stop-generate-btn" class="btn-primary btn-block">
+              ⏹ Stop & Generate MOM
+            </button>
+            <button type="button" id="cancel-record-btn" class="btn-subtle-sm">Cancel</button>
+          </div>
+        </div>
+
+        <div class="mic-tip-card">
+          <div class="mic-tip-header">💡 Teams Audio Tips:</div>
+          <ul class="mic-tip-list">
+            <li><strong>With headphones:</strong> Your mic only hears your voice. Speak your recap in Tamil/Tanglish/English!</li>
+            <li><strong>Without headphones:</strong> Use laptop speakers so mic can hear the meeting discussion.</li>
+            <li><strong>Or use Live Captions:</strong> In Teams, click <em>... More ➔ Language ➔ Live captions</em>, then copy & paste into the <strong>Notes / Captions</strong> tab.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Tab: Live Scratchpad / Captions -->
+      <div id="tab-live-notes" class="tab-content hidden">
+        <div class="notes-card">
+          <label class="input-label" for="live-notes-area">
+            Meeting scratchpad or Teams live captions:
+          </label>
+          <textarea id="live-notes-area" class="live-notes-area" rows="7" placeholder="- Discussed sprint goals and API migration
+- Karthik will fix auth microservice by Friday
+- Priya will present client demo on Monday
+- Staging rollout approved for tomorrow..."></textarea>
+          <button type="button" id="generate-from-notes-btn" class="btn-primary btn-block" style="margin-top: 10px;">
+            ✨ Generate MOM from Notes
+          </button>
+        </div>
+      </div>
+
+      <!-- Error Toast -->
+      <div id="sidepanel-error" class="panel-error hidden">
+        <span class="err-icon">⚠️</span>
+        <span id="sidepanel-error-text" class="err-text"></span>
+      </div>
+    </div>
+
+    <!-- Processing State -->
+    <div id="processing-section" class="panel-section hidden text-center">
+      <div class="sidepanel-spinner"></div>
+      <h4>Groq AI Synthesizing MOM...</h4>
+      <p id="sidepanel-processing-subtext" class="text-muted">Transcribing speech with Whisper v3</p>
+    </div>
+
+    <!-- Results / Editable MOM View -->
+    <div id="results-section" class="panel-section hidden">
+      
+      <!-- Action Buttons Bar -->
+      <div class="quick-action-bar">
+        <button type="button" id="post-chat-btn" class="btn-teams btn-sm btn-block">
+          💬 Copy MOM for Meeting Chat
+        </button>
+        <div class="sub-actions">
+          <button type="button" id="download-mom-btn" class="btn-secondary btn-xs">💾 Export .md</button>
+          <button type="button" id="restart-btn" class="btn-subtle-sm">+ New</button>
+        </div>
+      </div>
+
+      <div class="sidepanel-hint">
+        ✏️ <em>Tap any text below to fix spellings before sending to chat.</em>
+      </div>
+
+      <!-- Editable Document Container -->
+      <div class="sidepanel-doc">
+        
+        <!-- Meeting Title -->
+        <h4 id="mom-title" class="editable-field" contenteditable="true" title="Click to edit title">
+          Meeting Title
+        </h4>
+        <div class="meta-tag" id="mom-timestamp">Today</div>
+
+        <hr class="panel-divider">
+
+        <!-- Executive Summary -->
+        <div class="doc-group">
+          <label class="doc-label">📌 Executive Summary</label>
+          <div id="mom-overview" class="overview-panel editable-field" contenteditable="true">
+            Summary will appear here.
+          </div>
+        </div>
+
+        <!-- Decisions Made -->
+        <div class="doc-group">
+          <div class="group-header">
+            <label class="doc-label">🎯 Key Decisions</label>
+            <button type="button" id="add-decision-btn" class="btn-tiny">+ Add</button>
+          </div>
+          <ol id="mom-decisions" class="decisions-list">
+            <!-- Populated dynamically -->
+          </ol>
+        </div>
+
+        <!-- Action Items Table -->
+        <div class="doc-group">
+          <div class="group-header">
+            <label class="doc-label">✅ Action Items</label>
+            <button type="button" id="add-action-btn" class="btn-tiny">+ Add Task</button>
+          </div>
+          <div class="action-items-list" id="action-items-container">
+            <!-- Dynamically populated card-based rows for sidepanel -->
+          </div>
+        </div>
+
+        <!-- Transcript Accordion -->
+        <div class="doc-group">
+          <details class="transcript-drawer">
+            <summary class="drawer-summary">📝 Full Transcript / Notes</summary>
+            <div id="mom-transcript" class="drawer-content editable-field" contenteditable="true"></div>
+          </details>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="sidepanel-toast" class="sidepanel-toast hidden">Copied to clipboard!</div>
+
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

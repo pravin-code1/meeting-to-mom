@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "1.0.0",
+  "id": "e8d7a12b-3c45-4df6-8910-111213141516",
+  "packageName": "com.meeting.mom.teamsapp",
+  "developer": {
+    "name": "Meeting AI Solutions",
+    "websiteUrl": "https://unlisted-radiator-dreamlike.ngrok-free.dev",
+    "privacyUrl": "https://unlisted-radiator-dreamlike.ngrok-free.dev/privacy.html",
+    "termsOfUseUrl": "https://unlisted-radiator-dreamlike.ngrok-free.dev/terms.html"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "Meeting MOM",
+    "full": "AI In-Meeting Minutes of Meeting (MOM)"
+  },
+  "description": {
+    "short": "Take live MOM during your Teams meetings",
+    "full": "Capture live meeting discussions, audio, or notes directly inside Microsoft Teams, and automatically generate structured professional English Minutes of Meeting (MOM) with action items and decisions using Groq AI."
+  },
+  "accentColor": "#5B5FC7",
+  "defaultInstallScope": "meetings",
+  "defaultGroupCapability": {
+    "meetings": "tab"
+  },
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://unlisted-radiator-dreamlike.ngrok-free.dev/config.html",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "groupchat",
+        "team"
+      ],
+      "context": [
+        "meetingSidePanel",
+        "meetingDetailsTab",
+        "meetingChatTab",
+        "channelTab"
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "meetingMomPersonalTab",
+      "name": "Meeting MOM",
+      "contentUrl": "https://unlisted-radiator-dreamlike.ngrok-free.dev/index.html",
+      "websiteUrl": "https://unlisted-radiator-dreamlike.ngrok-free.dev/index.html",
+      "scopes": [
+        "personal"
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "devicePermissions": [
+    "media"
+  ],
+  "validDomains": [
+    "localhost",
+    "*.ngrok-free.app",
+    "*.ngrok.io",
+    "*.onrender.com",
+    "empty-bats-lead.loca.lt",
+    "unlisted-radiator-dreamlike.ngrok-free.dev"
+  ]
+}

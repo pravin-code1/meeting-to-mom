@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configure Meeting MOM</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://res.cdn.office.net/teams-js/2.22.0/js/MicrosoftTeams.min.js"></script>
+  <style>
+    body {
+      padding: 24px;
+      background-color: #FFFFFF;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+    .config-box {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .config-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .config-header h2 {
+      font-size: 1.25rem;
+      color: #242424;
+    }
+    .config-desc {
+      font-size: 0.92rem;
+      color: #616161;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 24px;
+    }
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: #333333;
+      margin-bottom: 10px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #DFF6DD;
+      color: #107C41;
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="config-box">
+    <div class="config-header">
+      <div class="teams-logo" style="color: #5B5FC7;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.5 7.5a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5zM16.5 8.25h6a1.5 1.5 0 0 1 1.5 1.5v4.5a3 3 0 0 1-3 3h-4.5v-9zm-9-1.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-4.5 3h9A2.25 2.25 0 0 1 14.25 12v6.75a2.25 2.25 0 0 1-2.25 2.25H3a2.25 2.25 0 0 1-2.25-2.25V12A2.25 2.25 0 0 1 3 9.75z"/>
+        </svg>
+      </div>
+      <h2>AI Meeting MOM Extractor</h2>
+    </div>
+
+    <p class="config-desc">
+      Add Meeting MOM to this meeting or channel. During live calls, you can open it as an <strong>In-Meeting Side Panel</strong> to capture audio/notes and generate instant executive minutes.
+    </p>
+
+    <ul class="feature-list">
+      <li>⚡ <strong>Live Meeting Side Panel</strong> right inside the meeting window</li>
+      <li>🎙️ <strong>Audio & Notes Capture</strong> (Whisper v3 + Llama 3.3/GPT-120B)</li>
+      <li>📋 <strong>One-Click Post to Meeting Chat</strong> for all attendees</li>
+      <li>✏️ <strong>Interactive In-line Editing</strong> to fix spellings & assign owners</li>
+    </ul>
+
+    <div class="status-badge">
+      ✓ Ready to add to meeting
+    </div>
+  </div>
+
+  <script>
+    // Initialize Teams JS SDK
+    if (window.microsoftTeams) {
+      microsoftTeams.app.initialize().then(() => {
+        // Enable Save button in Teams Tab dialog
+        microsoftTeams.pages.config.setValidityState(true);
+
+        microsoftTeams.pages.config.registerOnSaveHandler((saveEvent) => {
+          const origin = window.location.origin;
+          microsoftTeams.pages.config.setConfig({
+            suggestedDisplayName: "Meeting MOM",
+            contentUrl: origin + "/sidepanel.html",
+            websiteUrl: origin + "/index.html",
+            entityId: "meetingMomTab"
+          }).then(() => {
+            saveEvent.notifySuccess();
+          }).catch((err) => {
+            saveEvent.notifyFailure(err.message);
+          });
+        });
+      }).catch(err => {
+        console.warn('Teams SDK init error (running outside Teams?):', err);
+      });
+    }
+  </script>
+</body>
+</html>
